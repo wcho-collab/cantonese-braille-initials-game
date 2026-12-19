@@ -1427,12 +1427,19 @@
         if (stars >= 10) document.getElementById("badge-4").classList.add("unlocked");
     }
 
-    // === 事件監聽 ===
+        // === 事件監聽 ===
     dotButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
+            // 如果這一題已經完成（正顯示紅色正確點點），這時再按紅點就轉到下一題
+            if ((currentMode === "learn" && learnCompleted) || (currentMode === "game" && questionAnswered)) {
+                return; // 交由下方的 document click 監聽器執行轉下一題
+            }
+            // 如果還在打點字當中，阻止點擊事件傳到背景，避免打完最後一點時瞬間跳頁
+            e.stopPropagation();
             toggleDot(parseInt(btn.dataset.dot, 10));
         });
     });
+
 
     // 處理「轉下一題」共用邏輯（支援電腦 Space 鍵及 iPad 點擊螢幕位置）
     function advanceOrNextQuestion() {
